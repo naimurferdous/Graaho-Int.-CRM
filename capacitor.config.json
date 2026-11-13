@@ -1,8 +1,6 @@
 {
-  "appId": "com.naimur.graahogrowthos",
+  "appId": "com.graaho.internationalgrowthos",
   "appName": "Graaho Growth OS",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
+  "bundledWebRuntime": false
 }

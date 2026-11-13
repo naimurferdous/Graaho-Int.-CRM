@@ -1,62 +1,55 @@
-# Graaho International Growth OS — v2.0
+# Graaho Growth OS — GitHub workflow repair pack
 
-A single-user, Android-first, offline-capable personal business-development workspace focused on US-market prospecting for Graaho Technologies.
+This ZIP contains replacement GitHub Actions workflows and the minimal Capacitor
+configuration expected by those workflows.
 
-## Included modules
-- Dashboard: target accounts, pipeline, won revenue, due tasks, recent activity and quick actions.
-- Accounts & Leads: company profile, firmographics, contact, service fit, source, status, next action and transparent rule-based lead score.
-- Sales Pipeline: New → Contacted → Discovery → Qualified → Proposal → Negotiation → Won/Lost; deal value, probability, close date and next step.
-- Tasks & Follow-ups: due dates, priority, overdue state and completion.
-- Outreach Studio: email / LinkedIn draft helper, copy-to-clipboard, manually logged activities and suggested touch cadence.
-- Account Research Desk: research worksheet, evidence URLs, buying triggers, pain hypotheses and structured external-AI prompts.
-- Meetings & Notes: discovery notes, attendees, requirements, objections and next steps.
-- Proposals: status, estimated value, due date and proposal structure.
-- Services Catalogue: prospecting-level service descriptions; verify exact scope internally.
-- Reports: pipeline snapshot, activity quality and CEO weekly update.
-- Data & Settings: JSON backup/restore, CSV exports, workspace settings and reset.
+## Important: merge, do not blindly overwrite
 
-## Important limitations
-- Data is stored in browser/app local storage on this device. It is not synced to a server or shared with Graaho systems.
-- No automatic company web research, AI generation, email/LinkedIn sending, CRM sync, cloud backup or guaranteed background reminders.
-- Outreach drafts and AI prompts are templates. Paste them into an AI assistant or email client you are authorized to use.
-- Lead score is a heuristic for prioritization, not a conversion prediction.
-- Demo records are not included; begin with verified data.
-- Keep confidential company/client information out unless you have explicit authorization.
+Your original application source was not included with the error screenshot, so this
+is a workflow/configuration repair pack, not a rebuilt copy of the full app.
 
-## GitHub Pages hosting
-1. Create a new GitHub repository. Upload all files/folders from this project (including hidden `.github` folder).
-2. Push to `main`.
-3. Open repository **Settings → Pages**. Set source to **GitHub Actions**.
-4. The workflow `.github/workflows/pages.yml` deploys the `www/` folder. Your public site will appear at `https://YOUR-USERNAME.github.io/REPOSITORY/`.
-5. The app works offline after first successful load, using its service worker. Browser local data remains on the device.
+1. In your repository, make sure the app's `index.html`, CSS, JS, manifest and service
+   worker are inside a folder named `www/`.
+2. Upload/replace `.github/workflows/Android.yml` and `.github/workflows/Pages.yml`
+   with the files in this ZIP.
+3. If your repository already has `package.json`, merge the Capacitor dependencies
+   from the included `package.json` into it. Do not delete your existing dependencies
+   or scripts. If it has no package.json, you can use the included one.
+4. Add `capacitor.config.json` at the repository root if you do not already have a
+   Capacitor config. If one exists, ensure `webDir` is `www`.
+5. In GitHub: Settings > Pages > Build and deployment > Source: select **GitHub Actions**.
+6. Commit the changes, then open Actions and run both workflows manually once.
 
-## Build Android APK with GitHub Actions
-1. Push the project to GitHub with Actions enabled.
-2. Open **Actions → Build Android APK → Run workflow** (or push a change to `www/`).
-3. Wait for the workflow to complete.
-4. Open the successful workflow run, scroll to **Artifacts**, download `graaho-growth-os-debug-apk`, unzip it, and install the APK on your Android phone. Allow installation from your browser/files app if Android asks.
-5. The included workflow creates a **debug APK** for personal testing. For Play Store or broad distribution, configure a secure release signing key and a release build. Never commit keystores or passwords.
+## Expected repository structure
 
-## Local Android build (optional)
-Requires Node.js 22, JDK 21 and Android Studio / Android SDK:
-```bash
-npm install
-npx cap add android
-npx cap sync android
-cd android
-./gradlew assembleDebug
-```
-APK output: `android/app/build/outputs/apk/debug/app-debug.apk`
+    .github/
+      workflows/
+        Android.yml
+        Pages.yml
+    www/
+      index.html
+      manifest.json
+      sw.js
+      ...other app assets...
+    package.json
+    capacitor.config.json
 
-## Data backup
-Go to **Data & Settings → Download full JSON backup** regularly. Import the JSON on the same or another device to restore. Export accounts and KPI CSV for spreadsheets.
+## What each workflow does
 
-## Versioning / update note
-For a future release, preserve the same Android `appId` (`com.naimur.graahogrowthos`) and signing key. Changing either may prevent installing an update over the previous app.
+- Pages.yml deploys the static site from `www/` to GitHub Pages.
+- Android.yml installs Node and Java, installs Capacitor dependencies, creates the
+  Android project if it is not present, syncs the `www/` app into Android, builds a
+  debug APK, and uploads it as a GitHub Actions artifact.
 
-## Sources used for workflow design
-- HubSpot prospecting process: https://blog.hubspot.com/sales/prospecting-process
-- HubSpot prospecting strategy: https://blog.hubspot.com/sales/prospecting-strategy
-- FTC CAN-SPAM guidance: https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business
-- GitHub Pages Actions publishing: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-- Capacitor getting started: https://capacitorjs.com/docs/getting-started
+## If a workflow still fails
+
+Open the failed run > expand the first red step > copy the first actual error and
+last 30-50 log lines. A workflow cannot compensate for missing or differently named
+application files. The exact original repository is needed to make a guaranteed
+project-specific fix.
+
+## Notes
+
+- The APK produced is a debug APK, suitable for testing/installing on your own device.
+- A release APK/AAB needs signing configuration and should be added separately.
+- Keep the repository private if it contains business prospect or client information.
